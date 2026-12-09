@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mundin Residence</title>
+  <style>
+    :root { color-scheme: light; --ink:#172033; --blue:#1d4ed8; --pale:#eef4ff; --line:#dbe3ef; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:#f5f7fb; }
+    header { background:linear-gradient(135deg,#1d4ed8,#4338ca); color:white; padding:24px; }
+    header h1 { margin:0; }
+    main { max-width:1050px; margin:auto; padding:24px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+    .card { background:white; border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:0 6px 24px rgba(23,32,51,.06); }
+    input,select,button,textarea { width:100%; padding:11px 12px; border:1px solid #bbc7d8; border-radius:9px; font:inherit; }
+    button { width:auto; cursor:pointer; border:0; background:var(--blue); color:white; font-weight:700; }
+    button.secondary { background:#64748b; }
+    label { display:block; margin:12px 0 6px; font-weight:700; }
+    .hidden { display:none!important; }
+    .status { padding:12px; border-radius:9px; background:var(--pale); margin:12px 0; }
+    .error { color:#991b1b; background:#fee2e2; }
+    .success { color:#166534; background:#dcfce7; }
+    .muted { color:#64748b; }
+  </style>
+</head>
+<body>
+  <header><h1>Mundin Residence</h1><div>Secure rental billing portal</div></header>
+  <main>
+    <div id="setupPanel" class="card">
+      <h2>Choose a portal</h2>
+      <div class="grid">
+        <button id="showTenant">Tenant Portal</button>
+        <button id="showAdmin" class="secondary">Landlord Admin</button>
+      </div>
+    </div>
+
+    <section id="tenantPanel" class="card hidden">
+      <h2>Tenant Portal</h2>
+      <button id="tenantBack" class="secondary">Back</button>
+      <div class="status">Supabase integration and PIN verification are ready to be configured.</div>
+      <label for="tenantUnit">Unit Number</label>
+      <input id="tenantUnit" inputmode="numeric" maxlength="30" placeholder="Enter unit number">
+      <label for="tenantPin">4-digit Unit PIN</label>
+      <input id="tenantPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••">
+      <button id="tenantUnlock" style="margin-top:14px">Unlock Statement</button>
+    </section>
+
+    <section id="adminPanel" class="card hidden">
+      <h2>Landlord Admin</h2>
+      <button id="adminBack" class="secondary">Back</button>
+      <div class="status">Secure Supabase setup is pending database schema and RLS policies.</div>
+      <label for="landlordPin">Landlord PIN</label>
+      <input id="landlordPin" type="password" inputmode="numeric" maxlength="16">
+      <button id="adminUnlock" style="margin-top:14px">Unlock Admin</button>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://fzvanoaemhdtorszqbqe.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aCnAxEdcX_L-Xr85B0teMA_aIY2Z7Hw";
+
+    const qs = new URLSearchParams(location.search);
+    if (qs.get("role") === "tenant" && qs.get("unit")) {
+      document.getElementById("tenantUnit").value = qs.get("unit");
+      document.getElementById("setupPanel").classList.add("hidden");
+      document.getElementById("tenantPanel").classList.remove("hidden");
+    }
+
+    function show(id) {
+      document.getElementById("setupPanel").classList.add("hidden");
+      document.getElementById("tenantPanel").classList.add("hidden");
+      document.getElementById("adminPanel").classList.add("hidden");
+      document.getElementById(id).classList.remove("hidden");
+    }
+    function back() {
+      ["tenantPanel","adminPanel"].forEach(x => document.getElementById(x).classList.add("hidden"));
+      document.getElementById("setupPanel").classList.remove("hidden");
+    }
+
+    document.getElementById("showTenant").onclick = () => show("tenantPanel");
+    document.getElementById("showAdmin").onclick = () => show("adminPanel");
+    document.getElementById("tenantBack").onclick = back;
+    document.getElementById("adminBack").onclick = back;
+
+    document.getElementById("tenantUnlock").onclick = () => {
+      const unit = document.getElementById("tenantUnit").value.trim();
+      const pin = document.getElementById("tenantPin").value;
+      if (!unit) return alert("Unit Number is required.");
+      if (!/^\d{4}$/.test(pin)) return alert("Enter a valid 4-digit Unit PIN.");
+      alert("The secure Supabase tenant authentication is not yet enabled.");
+    };
+
+    document.getElementById("adminUnlock").onclick = () => {
+      alert("The secure Supabase landlord authentication is not yet enabled.");
+    };
+  </script>
+</body>
+</html>
